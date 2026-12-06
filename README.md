@@ -42,7 +42,7 @@ curriculum-rag/
 │
 ├── frontend/
 │
-├── tests/
+├── .gitignore
 │
 └── README.md
 ```

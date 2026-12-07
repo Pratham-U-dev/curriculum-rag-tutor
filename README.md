@@ -56,7 +56,7 @@ curriculum-rag/
 
 ### Phase 2: Core Retrieval Engine
 - [x] **BM25 Keyword Retrieval** (`backend/app/retrieval/bm25.py`) — *Learned: Tokenization, inverted indexes, TF-IDF & BM25 scoring*
-- [ ] **Dense Semantic Retrieval** (`backend/app/retrieval/dense.py`) — *Learn: Embeddings (`gemini-embedding-001`), vector stores & cosine similarity*
+- [X] **Dense Semantic Retrieval** (`backend/app/retrieval/dense.py`) — *Learn: Embeddings (`gemini-embedding-001`), vector stores & cosine similarity*
 
 ### Phase 3: Hybrid Search & Knowledge Graph Traversal
 - [ ] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*

@@ -46,3 +46,32 @@ curriculum-rag/
 │
 └── README.md
 ```
+
+##  Development & Learning Roadmap
+
+### Phase 1: Dataset Exploration & Schema Understanding
+- [x] Set up project structure (`curriculum-rag/`) and Python virtual environment
+- [x] Inspect `chunks.jsonl` (1,017 chunks), `concepts.json` (108 concepts), and `meta.json`
+- [x] Explore Knowledge Graph structure (`graph.json` — 3,562 nodes & 2,617 edges)
+
+### Phase 2: Core Retrieval Engine
+- [x] **BM25 Keyword Retrieval** (`backend/app/retrieval/bm25.py`) — *Learned: Tokenization, inverted indexes, TF-IDF & BM25 scoring*
+- [ ] **Dense Semantic Retrieval** (`backend/app/retrieval/dense.py`) — *Learn: Embeddings (`gemini-embedding-001`), vector stores & cosine similarity*
+
+### Phase 3: Hybrid Search & Knowledge Graph Traversal
+- [ ] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*
+- [ ] **Graph-Based Retrieval** (`backend/app/knowledge_graph/graph_retrieval.py`) — *Learn: Traversing `prerequisite_of`, `has_misconception`, `has_formula`, and `illustrated_by` edges*
+- [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Learn: Cross-encoder / relevance scoring and ranking*
+
+### Phase 4: Grounded RAG Generation
+- [ ] **Context Assembly & Grounding** (`backend/app/rag/grounding.py`) — *Learn: Building a `GroundedManifest` and handling insufficient evidence*
+- [ ] **LLM Generation** (`backend/app/rag/rag_core.py`) — *Learn: Prompt engineering with `gemini-2.5-flash` and citation grounding*
+
+### Phase 5: Pedagogical & Educational Intelligence
+- [ ] **Learner State & ZPD Tracking** (`backend/app/learner/learner_state.py`) — *Learn: Zone of Proximal Development (ZPD) personalization, adaptive hints, and misconception detection*
+- [ ] **Response Validation** — *Learn: Hallucination checks and pedagogical alignment*
+
+### Phase 6: API, UI & Evaluation
+- [ ] **Backend API** (`backend/app/main.py`) — *Expose retrieval and tutoring pipeline via FastAPI*
+- [ ] **Frontend Interface** (`frontend/`) — *Interactive tutoring UI with step-by-step animation beat rendering*
+- [ ] **RAG Evaluation** (`tests/`) — *Measure retrieval & generation quality using Precision@K, Recall@K, MRR, and Groundedness*

@@ -59,7 +59,7 @@ curriculum-rag/
 - [X] **Dense Semantic Retrieval** (`backend/app/retrieval/dense.py`) — *Learn: Embeddings (`gemini-embedding-001`), vector stores & cosine similarity*
 
 ### Phase 3: Hybrid Search & Knowledge Graph Traversal
-- [ ] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*
+- [X] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*
 - [ ] **Graph-Based Retrieval** (`backend/app/knowledge_graph/graph_retrieval.py`) — *Learn: Traversing `prerequisite_of`, `has_misconception`, `has_formula`, and `illustrated_by` edges*
 - [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Learn: Cross-encoder / relevance scoring and ranking*
 

@@ -1,6 +1,9 @@
+import json
 import time
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.query import CurriculumRAGPipeline
@@ -14,6 +17,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+FIGURES_DIR = Path(__file__).resolve().parents[2] / "data" / "rag_store" / "figure_specs"
+if FIGURES_DIR.exists():
+    app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
 
 pipeline = None
 
@@ -32,6 +39,15 @@ def startup_event():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/graph")
+def get_graph():
+    graph_path = Path(__file__).resolve().parents[2] / "data" / "rag_store" / "graph.json"
+    if not graph_path.exists():
+        raise HTTPException(status_code=404, detail="graph.json not found")
+    with open(graph_path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
 
 @app.post("/query")

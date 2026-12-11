@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     body {
       font-family: system-ui, sans-serif;
@@ -92,7 +93,10 @@
 </head>
 
 <body>
-  <h1>Curriculum RAG</h1>
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Curriculum RAG</h1>
+    <a href="graph.html" style="padding: 0.5rem 1rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.9rem;">View Knowledge Graph</a>
+  </div>
   <p>Ask a Class 10 Mathematics question to retrieve textbook chunks and knowledge graph context.</p>
 
   <div class="search-box">
@@ -142,14 +146,26 @@
         let html = "";
         if (data.answer) {
           const citations = (data.citations || []).join(", ") || "None";
+          const renderedAnswer = window.marked ? marked.parse(data.answer) : data.answer;
           html += `
             <div class="section-title">Grounded Answer</div>
             <div class="card" style="background: #eff6ff; border-color: #bfdbfe;">
-              <div style="white-space: pre-wrap;">${data.answer}</div>
+              <div>${renderedAnswer}</div>
               <div class="meta" style="margin-top: 0.6rem; margin-bottom: 0;">
                 <strong>Citations:</strong> ${citations}
               </div>
             </div>`;
+        }
+
+        if (data.figures && data.figures.length > 0) {
+          html += `<div class="section-title">Related Figures</div>`;
+          for (const fig of data.figures) {
+            html += `
+              <div class="card">
+                <div class="meta"><strong>${fig.title}</strong> (${fig.concept_id})</div>
+                <img src="${fig.url}" alt="${fig.title}" style="max-width: 100%; border-radius: 6px; margin-top: 0.4rem;" />
+              </div>`;
+          }
         }
 
         html += `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph Context</summary><div style="margin-top: 0.75rem;">`;

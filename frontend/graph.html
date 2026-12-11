@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curriculum Knowledge Graph</title>
+  <script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem 1.5rem; color: #1f2937; background: #f9fafb; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    select, input, button, a.btn { padding: 0.45rem 0.75rem; font-size: 0.9rem; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; }
+    button, a.btn { background: #2563eb; color: #fff; border: none; cursor: pointer; text-decoration: none; }
+    #network { width: 100%; height: 75vh; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    #info { margin-top: 0.75rem; padding: 0.75rem 1rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2 style="margin: 0;">Curriculum Knowledge Graph</h2>
+    <a class="btn" href="index.html">Back to Search</a>
+  </div>
+
+  <div class="controls">
+    <label>View:
+      <select id="viewMode" onchange="renderGraph()">
+        <option value="core" selected>Chapters &amp; Concepts (Fast)</option>
+        <option value="all">Full Graph (3,562 nodes)</option>
+      </select>
+    </label>
+    <input id="nodeSearch" type="text" placeholder="Search node name or ID..." />
+    <button onclick="focusNode()">Find</button>
+    <span id="stats" style="color: #6b7280; font-size: 0.85rem;">Loading graph...</span>
+  </div>
+
+  <div id="network"></div>
+  <div id="info">Click any node to inspect its details.</div>
+
+  <script>
+    const GRAPH_URL = "http://127.0.0.1:8000/graph";
+    const TYPE_COLORS = {
+      chapter: "#2563eb",
+      concept: "#059669",
+      misconception: "#dc2626",
+      formula: "#7c3aed",
+      figure: "#d97706",
+      grade9_concept: "#0891b2",
+    };
+
+    let rawGraph = null;
+    let network = null;
+    let nodeMap = new Map();
+
+    async function loadGraph() {
+      try {
+        const res = await fetch(GRAPH_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rawGraph = await res.json();
+        rawGraph.nodes.forEach(n => nodeMap.set(n.id, n));
+        renderGraph();
+      } catch (err) {
+        document.getElementById("stats").textContent = `Error: ${err.message}. Is backend running?`;
+      }
+    }
+
+    function renderGraph() {
+      if (!rawGraph) return;
+      const mode = document.getElementById("viewMode").value;
+      const allowedTypes = mode === "core" ? new Set(["chapter", "concept"]) : null;
+
+      const filteredNodes = allowedTypes
+        ? rawGraph.nodes.filter(n => allowedTypes.has(n.type))
+        : rawGraph.nodes;
+
+      const visibleIds = new Set(filteredNodes.map(n => n.id));
+      const edges = (rawGraph.edges || rawGraph.links || [])
+        .filter(e => visibleIds.has(e.source) && visibleIds.has(e.target))
+        .map(e => ({ from: e.source, to: e.target, label: e.relation, arrows: "to", font: { size: 10 } }));
+
+      const nodes = filteredNodes.map(n => ({
+        id: n.id,
+        label: n.name || n.id,
+        color: TYPE_COLORS[n.type] || "#6b7280",
+        font: { color: "#111827", size: 12 },
+      }));
+
+      document.getElementById("stats").textContent = `Showing ${nodes.length} nodes, ${edges.length} edges`;
+
+      const container = document.getElementById("network");
+      network = new vis.Network(
+        container,
+        { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) },
+        {
+          physics: { stabilization: { iterations: mode === "core" ? 120 : 40 } },
+          interaction: { hover: true },
+        }
+      );
+
+      network.on("click", (params) => {
+        if (params.nodes.length > 0) {
+          const n = nodeMap.get(params.nodes[0]);
+          document.getElementById("info").innerHTML =
+            `<strong>${n.name || n.id}</strong> (${n.type}) — <code>${n.id}</code>` +
+            (n.summary ? `<div style="margin-top:0.35rem;">${n.summary}</div>` : "");
+        }
+      });
+    }
+
+    function focusNode() {
+      const q = document.getElementById("nodeSearch").value.trim().toLowerCase();
+      if (!q || !network) return;
+      for (const [id, n] of nodeMap.entries()) {
+        const label = (n.name || id).toLowerCase();
+        if (label.includes(q) || id.toLowerCase().includes(q)) {
+          network.focus(id, { scale: 1.2, animation: true });
+          network.selectNodes([id]);
+          return;
+        }
+      }
+    }
+
+    loadGraph();
+  </script>
+</body>
+</html>

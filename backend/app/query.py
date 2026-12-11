@@ -40,6 +40,29 @@ class CurriculumRAGPipeline:
         self.hybrid = HybridRetriever(self.bm25, self.dense)
         self.graph = GraphRetriever()
         self.generator = RAGGenerator()
+        self.concept_figures = self._load_concept_figures()
+
+    def _load_concept_figures(self):
+        path = DATA_DIR / "concept_figures.json"
+        if not path.exists():
+            return {}
+        with open(path, "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    def _get_figures_for_concepts(self, concept_contexts):
+        figures = []
+        figure_dir = DATA_DIR / "figure_specs"
+        for ctx in concept_contexts:
+            cid = ctx.get("concept", {}).get("id")
+            if cid and cid in self.concept_figures:
+                gif_name = f"{cid}.preview.gif"
+                if (figure_dir / gif_name).exists():
+                    figures.append({
+                        "concept_id": cid,
+                        "title": self.concept_figures[cid].get("title", cid),
+                        "url": f"http://127.0.0.1:8000/figures/{gif_name}",
+                    })
+        return figures
 
     def query(self, question, top_k=5, candidate_k=20):
         chunks = self.hybrid.search(
@@ -50,12 +73,14 @@ class CurriculumRAGPipeline:
         concept_contexts = self.graph.expand_from_chunks(chunks, max_concepts=5)
         manifest = build_grounded_manifest(question, chunks, concept_contexts)
         generation = self.generator.generate(manifest)
+        figures = self._get_figures_for_concepts(concept_contexts)
 
         return {
             "query": question,
             "answer": generation["answer"],
             "citations": generation["citations"],
             "grounded": generation["grounded"],
+            "figures": figures,
             "chunks": chunks,
             "concepts": concept_contexts,
         }

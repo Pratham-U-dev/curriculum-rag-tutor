@@ -100,8 +100,8 @@ curriculum-rag/
 <!-- - [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Optional: Add later if Hybrid RRF + Graph retrieval needs cross-encoder/LLM reranking* -->
 
 ### Phase 4: Grounded RAG Generation
-- [ ] **Context Assembly & Grounding** (`backend/app/rag/grounding.py`) — *Learn: Building a `GroundedManifest` and handling insufficient evidence*
-- [ ] **LLM Generation** (`backend/app/rag/rag_core.py`) — *Learn: Prompt engineering with `gemini-2.5-flash` and citation grounding*
+- [x] **Context Assembly & Grounding** (`backend/app/rag/grounding.py`) — *Learn: Building a `GroundedManifest` and handling insufficient evidence*
+- [x] **LLM Generation** (`backend/app/rag/rag_core.py`) — *Learn: Prompt engineering with `gemini-2.5-flash` and citation grounding*
 
 ### Phase 5: Pedagogical & Educational Intelligence
 - [ ] **Learner State & ZPD Tracking** (`backend/app/learner/learner_state.py`) — *Learn: Zone of Proximal Development (ZPD) personalization, adaptive hints, and misconception detection*

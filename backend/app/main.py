@@ -28,6 +28,8 @@ pipeline = None
 class QueryRequest(BaseModel):
     query: str
     top_k: int = 5
+    session_id: str = "default"
+    intent: str | None = None
 
 
 @app.on_event("startup")
@@ -58,7 +60,12 @@ def run_query(request: QueryRequest):
     t0 = time.time()
     print(f"[QUERY] Received: {request.query!r} (top_k={request.top_k})")
     try:
-        result = pipeline.query(request.query, top_k=request.top_k)
+        result = pipeline.query(
+            request.query,
+            top_k=request.top_k,
+            session_id=request.session_id,
+            intent=request.intent,
+        )
     except Exception as exc:
         print(f"[QUERY ERROR] {exc}")
         raise HTTPException(status_code=500, detail=str(exc))

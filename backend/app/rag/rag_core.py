@@ -34,8 +34,19 @@ class RAGGenerator:
                 "grounded": False,
             }
 
+        history_block = ""
+        if manifest.history:
+            turns = "\n".join(f"{t['role'].capitalize()}: {t['text']}" for t in manifest.history[-4:])
+            history_block = f"### Recent Conversation\n{turns}\n\n"
+
+        guidance_block = ""
+        if manifest.pedagogical_guidance:
+            guidance_block = f"### Pedagogical Guidance\n{manifest.pedagogical_guidance}\n\n"
+
         prompt = (
             f"{SYSTEM_PROMPT}\n\n"
+            f"{guidance_block}"
+            f"{history_block}"
             f"{manifest.context_text}\n\n"
             f"### Student Question\n{manifest.query}\n\n"
             f"### Grounded Answer\n"

@@ -104,7 +104,7 @@ curriculum-rag/
 - [x] **LLM Generation** (`backend/app/rag/rag_core.py`) — *Learn: Prompt engineering with `gemini-2.5-flash` and citation grounding*
 
 ### Phase 5: Pedagogical & Educational Intelligence
-- [ ] **Learner State & ZPD Tracking** (`backend/app/learner/learner_state.py`) — *Learn: Zone of Proximal Development (ZPD) personalization, adaptive hints, and misconception detection*
+- [x] **Learner State & ZPD Tracking** (`backend/app/learner/learner_state.py`) — *Learn: Zone of Proximal Development (ZPD) personalization, adaptive hints, and misconception detection*
 - [ ] **Response Validation** — *Learn: Hallucination checks and pedagogical alignment*
 
 ### Phase 6: API, UI & Evaluation

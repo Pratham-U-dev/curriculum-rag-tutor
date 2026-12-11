@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 from app.embeddings.gemini_embedder import GeminiEmbedder
 from app.knowledge_graph.graph_retrieval import GraphRetriever
+from app.learner.learner_state import LearnerState, detect_intent
 from app.rag.grounding import build_grounded_manifest
 from app.rag.rag_core import RAGGenerator
 from app.retrieval.bm25 import BM25Retriever
@@ -41,6 +42,7 @@ class CurriculumRAGPipeline:
         self.graph = GraphRetriever()
         self.generator = RAGGenerator()
         self.concept_figures = self._load_concept_figures()
+        self.sessions = {}
 
     def _load_concept_figures(self):
         path = DATA_DIR / "concept_figures.json"
@@ -64,19 +66,50 @@ class CurriculumRAGPipeline:
                     })
         return figures
 
-    def query(self, question, top_k=5, candidate_k=20):
+    def query(self, question, top_k=5, candidate_k=20, session_id="default", intent=None):
+        learner = self.sessions.setdefault(session_id, LearnerState(session_id=session_id))
+        detected_intent = intent or detect_intent(question)
+
         chunks = self.hybrid.search(
             question,
             top_k=top_k,
             candidate_k=candidate_k,
         )
         concept_contexts = self.graph.expand_from_chunks(chunks, max_concepts=5)
-        manifest = build_grounded_manifest(question, chunks, concept_contexts)
+        concept_ids = [c["concept"]["id"] for c in concept_contexts]
+
+        learner.update(concept_ids, detected_intent)
+        zpd_min, zpd_max = learner.get_zpd_range(concept_ids)
+        guidance = (
+            f"Intent: {detected_intent} | Target ZPD difficulty: {zpd_min}-{zpd_max}/10. "
+            + (
+                "Explain simply using prerequisites and address common misconceptions."
+                if detected_intent == "doubt"
+                else "Provide a clear step-by-step worked example."
+                if detected_intent == "example"
+                else "Go deeper into derivations, proofs, or next concepts."
+                if detected_intent == "deeper"
+                else "Give a clear, balanced explanation."
+            )
+        )
+
+        manifest = build_grounded_manifest(
+            question,
+            chunks,
+            concept_contexts,
+            pedagogical_guidance=guidance,
+            history=learner.history,
+        )
         generation = self.generator.generate(manifest)
+        learner.add_turn("student", question)
+        learner.add_turn("tutor", generation["answer"])
+
         figures = self._get_figures_for_concepts(concept_contexts)
 
         return {
             "query": question,
+            "intent": detected_intent,
+            "zpd_range": [zpd_min, zpd_max],
             "answer": generation["answer"],
             "citations": generation["citations"],
             "grounded": generation["grounded"],

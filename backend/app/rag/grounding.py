@@ -11,6 +11,8 @@ class GroundedManifest:
     concept_contexts: list = field(default_factory=list)
     context_text: str = ""
     insufficient_reason: str = ""
+    pedagogical_guidance: str = ""
+    history: list = field(default_factory=list)
 
 
 def _format_concept_context(ctx):
@@ -39,6 +41,8 @@ def build_grounded_manifest(
     concept_contexts=None,
     min_chunks=1,
     min_rrf_score=0.0,
+    pedagogical_guidance="",
+    history=None,
 ):
     """Assemble a GroundedManifest from retrieved chunks and graph context."""
     concept_contexts = concept_contexts or []
@@ -77,4 +81,6 @@ def build_grounded_manifest(
         evidence_chunks=chunks,
         concept_contexts=concept_contexts,
         context_text="\n\n".join(sections),
+        pedagogical_guidance=pedagogical_guidance,
+        history=history or [],
     )

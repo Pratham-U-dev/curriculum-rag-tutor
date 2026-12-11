@@ -95,7 +95,9 @@
 <body>
   <div style="display: flex; justify-content: space-between; align-items: center;">
     <h1>Curriculum RAG</h1>
-    <a href="graph.html" style="padding: 0.5rem 1rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.9rem;">View Knowledge Graph</a>
+    <a href="graph.html"
+      style="padding: 0.5rem 1rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.9rem;">View
+      Knowledge Graph</a>
   </div>
   <p>Ask a Class 10 Mathematics question to retrieve textbook chunks and knowledge graph context.</p>
 
@@ -109,68 +111,79 @@
 
   <script>
     const API_URL = "http://127.0.0.1:8000/query";
+    const SESSION_ID = "session_" + Math.random().toString(36).slice(2, 10);
+    let lastQuery = "";
 
-    async function runSearch() {
-      const query = document.getElementById("queryInput").value.trim();
-      if (!query) return;
+      async function runSearch(customQuery = null, intent = null) {
+        const inputEl = document.getElementById("queryInput");
+        const query = customQuery || inputEl.value.trim();
+        if (!query) return;
+        lastQuery = query;
 
-      const btn = document.getElementById("searchBtn");
-      const status = document.getElementById("status");
-      const results = document.getElementById("results");
+        const btn = document.getElementById("searchBtn");
+        const status = document.getElementById("status");
+        const results = document.getElementById("results");
 
-      btn.disabled = true;
-      status.textContent = "Searching...";
-      results.innerHTML = "";
+        btn.disabled = true;
+        status.textContent = "Searching...";
+        results.innerHTML = "";
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      try {
-        console.log("Sending query to", API_URL, { query });
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, top_k: 5 }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
+        try {
+          console.log("Sending query to", API_URL, { query });
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query, top_k: 5, session_id: SESSION_ID, intent }),
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
 
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
-        const data = await res.json();
-        console.log("Received response:", data);
-        status.textContent = "";
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText}`);
+          }
+          const data = await res.json();
+          console.log("Received response:", data);
+          status.textContent = "";
 
-        let html = "";
-        if (data.answer) {
-          const citations = (data.citations || []).join(", ") || "None";
-          const renderedAnswer = window.marked ? marked.parse(data.answer) : data.answer;
-          html += `
+          let html = "";
+          if (data.answer) {
+            const citations = (data.citations || []).join(", ") || "None";
+            const renderedAnswer = window.marked ? marked.parse(data.answer) : data.answer;
+            html += `
             <div class="section-title">Grounded Answer</div>
             <div class="card" style="background: #eff6ff; border-color: #bfdbfe;">
               <div>${renderedAnswer}</div>
               <div class="meta" style="margin-top: 0.6rem; margin-bottom: 0;">
-                <strong>Citations:</strong> ${citations}
+                <strong>Citations:</strong> ${citations} |
+                <strong>Intent:</strong> ${data.intent || "explain"} |
+                <strong>ZPD:</strong> ${(data.zpd_range || []).join("-")}
+              </div>
+              <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button type="button" style="background:#d97706; font-size:0.85rem; padding:0.4rem 0.75rem;" onclick="runSearch('I have a doubt, explain ' + lastQuery + ' more simply', 'doubt')">I have a doubt (simpler)</button>
+                <button type="button" style="background:#059669; font-size:0.85rem; padding:0.4rem 0.75rem;" onclick="runSearch('Show me a worked example for ' + lastQuery, 'example')">Show me an example</button>
+                <button type="button" style="background:#7c3aed; font-size:0.85rem; padding:0.4rem 0.75rem;" onclick="runSearch('Explain ' + lastQuery + ' in more depth', 'deeper')">Go deeper</button>
               </div>
             </div>`;
-        }
+          }
 
-        if (data.figures && data.figures.length > 0) {
-          html += `<div class="section-title">Related Figures</div>`;
-          for (const fig of data.figures) {
-            html += `
+          if (data.figures && data.figures.length > 0) {
+            html += `<div class="section-title">Related Figures</div>`;
+            for (const fig of data.figures) {
+              html += `
               <div class="card">
                 <div class="meta"><strong>${fig.title}</strong> (${fig.concept_id})</div>
                 <img src="${fig.url}" alt="${fig.title}" style="max-width: 100%; border-radius: 6px; margin-top: 0.4rem;" />
               </div>`;
+            }
           }
-        }
 
-        html += `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph Context</summary><div style="margin-top: 0.75rem;">`;
-        for (const chunk of data.chunks) {
-          html += `
+          html += `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph Context</summary><div style="margin-top: 0.75rem;">`;
+          for (const chunk of data.chunks) {
+            html += `
             <div class="card">
               <div class="meta">
                 <strong>${chunk.chunk_id}</strong> | Role: ${chunk.pedagogical_role || "N/A"} |
@@ -179,46 +192,46 @@
               </div>
               <div>${chunk.text}</div>
             </div>`;
-        }
+          }
 
-        if (data.concepts && data.concepts.length > 0) {
-          html += `<div class="section-title">Knowledge Graph Context (${data.concepts.length})</div>`;
-          for (const ctx of data.concepts) {
-            const c = ctx.concept;
-            const prereqs = ctx.prerequisites.map(p => p.name || p.id).join(", ") || "None";
-            const misconceptions = ctx.misconceptions.map(m => m.description || m.name || m.id).join("; ") || "None";
-            html += `
+          if (data.concepts && data.concepts.length > 0) {
+            html += `<div class="section-title">Knowledge Graph Context (${data.concepts.length})</div>`;
+            for (const ctx of data.concepts) {
+              const c = ctx.concept;
+              const prereqs = ctx.prerequisites.map(p => p.name || p.id).join(", ") || "None";
+              const misconceptions = ctx.misconceptions.map(m => m.description || m.name || m.id).join("; ") || "None";
+              html += `
               <div class="card">
                 <div class="meta"><strong>${c.name || c.id}</strong> (${c.id})</div>
                 <div><strong>Prerequisites:</strong> ${prereqs}</div>
                 <div><strong>Misconceptions:</strong> ${misconceptions}</div>
               </div>`;
+            }
           }
-        }
-        html += `</div></details>`;
+          html += `</div></details>`;
 
-        results.innerHTML = html;
-        if (window.renderMathInElement) {
-          renderMathInElement(results, {
-            delimiters: [
-              { left: "$$", right: "$$", display: true },
-              { left: "$", right: "$", display: false },
-              { left: "\\[", right: "\\]", display: true },
-              { left: "\\(", right: "\\)", display: false }
-            ],
-            throwOnError: false
-          });
+          results.innerHTML = html;
+          if (window.renderMathInElement) {
+            renderMathInElement(results, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+              ],
+              throwOnError: false
+            });
+          }
+        } catch (err) {
+          status.innerHTML = `<div class="error">Error: ${err.message}. Is the backend running on port 8000?</div>`;
+        } finally {
+          btn.disabled = false;
         }
-      } catch (err) {
-        status.innerHTML = `<div class="error">Error: ${err.message}. Is the backend running on port 8000?</div>`;
-      } finally {
-        btn.disabled = false;
       }
-    }
 
-    document.getElementById("queryInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runSearch();
-    });
+      document.getElementById("queryInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runSearch();
+      });
   </script>
 </body>
 

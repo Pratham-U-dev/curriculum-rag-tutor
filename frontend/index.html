@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curriculum RAG</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { margin-bottom: 0.5rem; }
+    .search-box { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
+    input { flex: 1; padding: 0.65rem 0.85rem; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    button { padding: 0.65rem 1.25rem; font-size: 1rem; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; background: #f9fafb; }
+    .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.4rem; }
+    .section-title { margin-top: 1.5rem; font-size: 1.15rem; font-weight: 600; }
+    .error { color: #dc2626; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Curriculum RAG</h1>
+  <p>Ask a Class 10 Mathematics question to retrieve textbook chunks and knowledge graph context.</p>
+
+  <div class="search-box">
+    <input id="queryInput" type="text" placeholder="e.g. What is the quadratic formula?" />
+    <button id="searchBtn" onclick="runSearch()">Search</button>
+  </div>
+
+  <div id="status"></div>
+  <div id="results"></div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/query";
+
+    async function runSearch() {
+      const query = document.getElementById("queryInput").value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById("searchBtn");
+      const status = document.getElementById("status");
+      const results = document.getElementById("results");
+
+      btn.disabled = true;
+      status.textContent = "Searching...";
+      results.innerHTML = "";
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        console.log("Sending query to", API_URL, { query });
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, top_k: 5 }),
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+        const data = await res.json();
+        console.log("Received response:", data);
+        status.textContent = "";
+
+        let html = `<div class="section-title">Retrieved Chunks (${data.chunks.length})</div>`;
+        for (const chunk of data.chunks) {
+          html += `
+            <div class="card">
+              <div class="meta">
+                <strong>${chunk.chunk_id}</strong> | Role: ${chunk.pedagogical_role || "N/A"} |
+                RRF: ${Number(chunk.rrf_score || 0).toFixed(4)} |
+                Sources: ${(chunk.retrieval_sources || []).join(", ")}
+              </div>
+              <div>${chunk.text}</div>
+            </div>`;
+        }
+
+        if (data.concepts && data.concepts.length > 0) {
+          html += `<div class="section-title">Knowledge Graph Context (${data.concepts.length})</div>`;
+          for (const ctx of data.concepts) {
+            const c = ctx.concept;
+            const prereqs = ctx.prerequisites.map(p => p.name || p.id).join(", ") || "None";
+            const misconceptions = ctx.misconceptions.map(m => m.description || m.name || m.id).join("; ") || "None";
+            html += `
+              <div class="card">
+                <div class="meta"><strong>${c.name || c.id}</strong> (${c.id})</div>
+                <div><strong>Prerequisites:</strong> ${prereqs}</div>
+                <div><strong>Misconceptions:</strong> ${misconceptions}</div>
+              </div>`;
+          }
+        }
+
+        results.innerHTML = html;
+      } catch (err) {
+        status.innerHTML = `<div class="error">Error: ${err.message}. Is the backend running on port 8000?</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("queryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runSearch();
+    });
+  </script>
+</body>
+</html>

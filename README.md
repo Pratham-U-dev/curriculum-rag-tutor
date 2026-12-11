@@ -61,7 +61,7 @@ curriculum-rag/
 ### Phase 3: Hybrid Search & Knowledge Graph Traversal
 - [X] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*
 - [x] **Graph-Based Retrieval** (`backend/app/knowledge_graph/graph_retrieval.py`) — *Learn: Traversing `prerequisite_of`, `has_misconception`, `has_formula`, and `illustrated_by` edges*
-- [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Optional: Add later if Hybrid RRF + Graph retrieval needs cross-encoder/LLM reranking*
+<!-- - [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Optional: Add later if Hybrid RRF + Graph retrieval needs cross-encoder/LLM reranking* -->
 
 ### Phase 4: Grounded RAG Generation
 - [ ] **Context Assembly & Grounding** (`backend/app/rag/grounding.py`) — *Learn: Building a `GroundedManifest` and handling insufficient evidence*
@@ -72,6 +72,6 @@ curriculum-rag/
 - [ ] **Response Validation** — *Learn: Hallucination checks and pedagogical alignment*
 
 ### Phase 6: API, UI & Evaluation
-- [ ] **Backend API** (`backend/app/main.py`) — *Expose retrieval and tutoring pipeline via FastAPI*
-- [ ] **Frontend Interface** (`frontend/`) — *Interactive tutoring UI with step-by-step animation beat rendering*
+- [X] **Backend API** (`backend/app/main.py`) — *Expose retrieval and tutoring pipeline via FastAPI*
+- [X] **Frontend Interface** (`frontend/`) — *Interactive tutoring UI with step-by-step animation beat rendering*
 - [ ] **RAG Evaluation** (`tests/`) — *Measure retrieval & generation quality using Precision@K, Recall@K, MRR, and Groundedness*

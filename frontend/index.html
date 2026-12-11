@@ -1,22 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Curriculum RAG</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
-    h1 { margin-bottom: 0.5rem; }
-    .search-box { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
-    input { flex: 1; padding: 0.65rem 0.85rem; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 6px; }
-    button { padding: 0.65rem 1.25rem; font-size: 1rem; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
-    button:disabled { background: #93c5fd; cursor: not-allowed; }
-    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; background: #f9fafb; }
-    .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.4rem; }
-    .section-title { margin-top: 1.5rem; font-size: 1.15rem; font-weight: 600; }
-    .error { color: #dc2626; margin-top: 1rem; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #1f2937;
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1.5rem 0;
+    }
+
+    input {
+      flex: 1;
+      padding: 0.65rem 0.85rem;
+      font-size: 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+
+    button {
+      padding: 0.65rem 1.25rem;
+      font-size: 1rem;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      background: #f9fafb;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      margin-top: 1.5rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    details {
+      margin-top: 1.25rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      background: #fff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .error {
+      color: #dc2626;
+      margin-top: 1rem;
+    }
   </style>
 </head>
+
 <body>
   <h1>Curriculum RAG</h1>
   <p>Ask a Class 10 Mathematics question to retrieve textbook chunks and knowledge graph context.</p>
@@ -65,7 +139,20 @@
         console.log("Received response:", data);
         status.textContent = "";
 
-        let html = `<div class="section-title">Retrieved Chunks (${data.chunks.length})</div>`;
+        let html = "";
+        if (data.answer) {
+          const citations = (data.citations || []).join(", ") || "None";
+          html += `
+            <div class="section-title">Grounded Answer</div>
+            <div class="card" style="background: #eff6ff; border-color: #bfdbfe;">
+              <div style="white-space: pre-wrap;">${data.answer}</div>
+              <div class="meta" style="margin-top: 0.6rem; margin-bottom: 0;">
+                <strong>Citations:</strong> ${citations}
+              </div>
+            </div>`;
+        }
+
+        html += `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph Context</summary><div style="margin-top: 0.75rem;">`;
         for (const chunk of data.chunks) {
           html += `
             <div class="card">
@@ -92,8 +179,20 @@
               </div>`;
           }
         }
+        html += `</div></details>`;
 
         results.innerHTML = html;
+        if (window.renderMathInElement) {
+          renderMathInElement(results, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            throwOnError: false
+          });
+        }
       } catch (err) {
         status.innerHTML = `<div class="error">Error: ${err.message}. Is the backend running on port 8000?</div>`;
       } finally {
@@ -106,4 +205,5 @@
     });
   </script>
 </body>
+
 </html>

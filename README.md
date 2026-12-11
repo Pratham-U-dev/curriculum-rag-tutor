@@ -60,8 +60,8 @@ curriculum-rag/
 
 ### Phase 3: Hybrid Search & Knowledge Graph Traversal
 - [X] **Hybrid Retrieval** (`backend/app/retrieval/hybrid.py`) — *Learn: Score normalization & Reciprocal Rank Fusion (RRF)*
-- [ ] **Graph-Based Retrieval** (`backend/app/knowledge_graph/graph_retrieval.py`) — *Learn: Traversing `prerequisite_of`, `has_misconception`, `has_formula`, and `illustrated_by` edges*
-- [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Learn: Cross-encoder / relevance scoring and ranking*
+- [x] **Graph-Based Retrieval** (`backend/app/knowledge_graph/graph_retrieval.py`) — *Learn: Traversing `prerequisite_of`, `has_misconception`, `has_formula`, and `illustrated_by` edges*
+- [ ] **Reranking** (`backend/app/retrieval/reranker.py`) — *Optional: Add later if Hybrid RRF + Graph retrieval needs cross-encoder/LLM reranking*
 
 ### Phase 4: Grounded RAG Generation
 - [ ] **Context Assembly & Grounding** (`backend/app/rag/grounding.py`) — *Learn: Building a `GroundedManifest` and handling insufficient evidence*

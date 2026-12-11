@@ -1,3 +1,39 @@
+# Curriculum RAG
+
+## Quick Start
+
+### 1. Set Up Python Environment
+From the project root:
+```bash
+cd backend
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+pip install fastapi uvicorn
+```
+
+### 2. Configure API Key
+Create `backend/.env` and add your Gemini API key:
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+### 3. Start the Backend Server
+From `backend/`:
+```bash
+uvicorn app.main:app --reload
+```
+The API will be available at `http://127.0.0.1:8000` (health check: `GET /health`, query endpoint: `POST /query`).
+
+### 4. Open the Frontend
+Open `frontend/index.html` directly in your browser, type a Class 10 Mathematics question (e.g. `"What is the quadratic formula?"`), and click **Search**.
+
+---
+
 ## folder structure
 ```
 curriculum-rag/

@@ -16,8 +16,72 @@
       background: #f1f5f9;
       color: #0f172a;
       display: flex;
-      flex-direction: column;
       height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 260px;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .new-chat-btn {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .new-chat-btn:hover { background: #1d4ed8; }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .chat-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .del-chat-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0 0.25rem;
+      line-height: 1;
+    }
+    .del-chat-btn:hover { color: #f87171; }
+    .chat-item:hover { background: #1e293b; }
+    .chat-item.active { background: #1e293b; color: #fff; font-weight: 600; }
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     header {
       background: #ffffff;
@@ -26,9 +90,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
-    header h1 { margin: 0; font-size: 1.2rem; color: #0f172a; }
+    header h1 { margin: 0; font-size: 1.15rem; color: #0f172a; }
     .graph-btn {
       padding: 0.45rem 0.9rem;
       background: #0f766e;
@@ -53,7 +116,7 @@
     .msg-row.user { justify-content: flex-end; }
     .msg-row.bot { justify-content: flex-start; }
     .bubble {
-      max-width: 78%;
+      max-width: 80%;
       padding: 0.9rem 1.15rem;
       border-radius: 14px;
       line-height: 1.55;
@@ -69,6 +132,18 @@
       color: #1e293b;
       border: 1px solid #e2e8f0;
       border-bottom-left-radius: 4px;
+    }
+    .cite-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 0 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 0 0.1rem;
+      cursor: help;
     }
     .meta { font-size: 0.78rem; color: #64748b; margin-top: 0.6rem; }
     .actions { margin-top: 0.75rem; display: flex; gap: 0.45rem; flex-wrap: wrap; }
@@ -130,42 +205,189 @@
   </style>
 </head>
 <body>
-  <header>
-    <h1>Curriculum RAG Tutor</h1>
-    <a class="graph-btn" href="graph.html">View Knowledge Graph</a>
-  </header>
+  <aside aria-label="Chat history">
+    <button class="new-chat-btn" onclick="createNewChat()">+ New Chat</button>
+    <div id="chatList" class="chat-list"></div>
+  </aside>
 
-  <div id="chat" class="chat-container">
-    <div class="msg-row bot">
-      <div class="bubble">
-        Ask any Class 10 Mathematics question to get a grounded explanation, formulas, and examples.
+  <div class="main-area">
+    <header>
+      <h1>Curriculum RAG Tutor</h1>
+      <a class="graph-btn" href="graph.html">View Knowledge Graph</a>
+    </header>
+
+    <div id="chat" class="chat-container"></div>
+
+    <div class="input-bar">
+      <div class="input-inner">
+        <input id="queryInput" type="text" aria-label="Ask a question" placeholder="e.g. What is the quadratic formula?" />
+        <button id="sendBtn" class="send-btn" onclick="sendMessage()">Send</button>
       </div>
-    </div>
-  </div>
-
-  <div class="input-bar">
-    <div class="input-inner">
-      <input id="queryInput" type="text" placeholder="e.g. What is the quadratic formula?" />
-      <button id="sendBtn" class="send-btn" onclick="sendMessage()">Send</button>
     </div>
   </div>
 
   <script>
     const API_URL = "http://127.0.0.1:8000/query";
-    const SESSION_ID = "session_" + Math.random().toString(36).slice(2, 10);
-    let lastQuery = "";
+    const STORAGE_KEY = "curriculum_rag_chats";
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let activeChatId = chats.length ? chats[0].id : null;
 
-    function appendMessage(role, htmlContent) {
-      const chat = document.getElementById("chat");
-      const row = document.createElement("div");
-      row.className = `msg-row ${role}`;
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.innerHTML = htmlContent;
-      row.appendChild(bubble);
-      chat.appendChild(row);
-      chat.scrollTop = chat.scrollHeight;
-      return bubble;
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    }
+
+    function createNewChat() {
+      const id = "session_" + Math.random().toString(36).slice(2, 10);
+      chats.unshift({ id, title: "New Chat", messages: [] });
+      activeChatId = id;
+      saveChats();
+      renderSidebar();
+      renderChat();
+    }
+
+    function selectChat(id) {
+      activeChatId = id;
+      renderSidebar();
+      renderChat();
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (activeChatId === id) {
+        activeChatId = chats.length ? chats[0].id : null;
+      }
+      if (chats.length === 0) {
+        createNewChat();
+        return;
+      }
+      saveChats();
+      renderSidebar();
+      renderChat();
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("chatList");
+      list.innerHTML = "";
+      for (const c of chats) {
+        const div = document.createElement("div");
+        div.className = `chat-item ${c.id === activeChatId ? "active" : ""}`;
+        div.onclick = () => selectChat(c.id);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "chat-title";
+        titleSpan.textContent = c.title;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-chat-btn";
+        delBtn.title = "Delete chat";
+        delBtn.textContent = "×";
+        delBtn.onclick = (e) => deleteChat(e, c.id);
+
+        div.appendChild(titleSpan);
+        div.appendChild(delBtn);
+        list.appendChild(div);
+      }
+    }
+
+    function formatCitations(htmlText, citations, chunks) {
+      const citeMap = new Map();
+      const allIds = [...new Set([...(citations || []), ...(chunks || []).map(c => c.chunk_id)])];
+      allIds.forEach((cid, idx) => citeMap.set(cid, idx + 1));
+
+      return htmlText.replace(/\[([^\[\]]+)\]/g, (match, inner) => {
+        if (citeMap.has(inner)) {
+          const num = citeMap.get(inner);
+          return `<span class="cite-badge" title="${inner}">[${num}]</span>`;
+        }
+        return match;
+      });
+    }
+
+    function renderBotBubble(bubble, data, lastQuery) {
+      const rawHtml = window.marked ? marked.parse(data.answer || "") : (data.answer || "");
+      const renderedAnswer = formatCitations(rawHtml, data.citations, data.chunks);
+
+      let detailsHtml = `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph</summary>`;
+      data.chunks.forEach((chunk, idx) => {
+        detailsHtml += `
+          <div class="chunk-card">
+            <div class="meta" style="margin-top:0;">
+              <strong>[${idx + 1}] ${chunk.chunk_id}</strong> | Role: ${chunk.pedagogical_role || "N/A"} |
+              RRF: ${Number(chunk.rrf_score || 0).toFixed(4)}
+            </div>
+            <div>${chunk.text}</div>
+          </div>`;
+      });
+      if (data.concepts && data.concepts.length > 0) {
+        for (const ctx of data.concepts) {
+          const c = ctx.concept;
+          const prereqs = ctx.prerequisites.map(p => p.name).join(", ") || "None";
+          const misconceptions = ctx.misconceptions.map(m => m.text).join("; ") || "None";
+          detailsHtml += `
+            <div class="chunk-card">
+              <strong>${c.name}</strong> (${c.id})<br/>
+              <small><strong>Prerequisites:</strong> ${prereqs}</small><br/>
+              <small><strong>Misconceptions:</strong> ${misconceptions}</small>
+            </div>`;
+        }
+      }
+      detailsHtml += `</details>`;
+
+      const safeQ = JSON.stringify(lastQuery);
+      bubble.innerHTML = `
+        <div>${renderedAnswer}</div>
+        <div class="meta">
+          <strong>Intent:</strong> ${data.intent || "explain"} |
+          <strong>ZPD:</strong> ${(data.zpd_range || []).join("-")}
+        </div>
+        <div class="actions">
+          <button class="chip" style="background:#d97706;" onclick='sendMessage("I have a doubt, explain " + ${safeQ} + " more simply", "doubt")'>I have a doubt (simpler)</button>
+          <button class="chip" style="background:#059669;" onclick='sendMessage("Show me a worked example for " + ${safeQ}, "example")'>Show me an example</button>
+          <button class="chip" style="background:#7c3aed;" onclick='sendMessage("Explain " + ${safeQ} + " in more depth", "deeper")'>Go deeper</button>
+        </div>
+        ${detailsHtml}
+      `;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(bubble, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function renderChat() {
+      const chatEl = document.getElementById("chat");
+      chatEl.innerHTML = "";
+      const active = chats.find(c => c.id === activeChatId);
+      if (!active || active.messages.length === 0) {
+        chatEl.innerHTML = `
+          <div class="msg-row bot">
+            <div class="bubble">Ask any Class 10 Mathematics question to get a grounded explanation, formulas, and examples.</div>
+          </div>`;
+        return;
+      }
+
+      for (const msg of active.messages) {
+        const row = document.createElement("div");
+        row.className = `msg-row ${msg.role}`;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        if (msg.role === "user") {
+          bubble.textContent = msg.text;
+        } else {
+          renderBotBubble(bubble, msg.data, msg.lastQuery || "");
+        }
+        row.appendChild(bubble);
+        chatEl.appendChild(row);
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
     async function sendMessage(customQuery = null, intent = null) {
@@ -173,14 +395,27 @@
       const query = (customQuery || inputEl.value).trim();
       if (!query) return;
 
+      if (!activeChatId) createNewChat();
+      const active = chats.find(c => c.id === activeChatId);
+      if (active.title === "New Chat") {
+        active.title = query.slice(0, 32) + (query.length > 32 ? "..." : "");
+      }
+
       if (!customQuery) inputEl.value = "";
-      lastQuery = query;
+      active.messages.push({ role: "user", text: query });
+      saveChats();
+      renderSidebar();
+      renderChat();
+
+      const chatEl = document.getElementById("chat");
+      const loadingRow = document.createElement("div");
+      loadingRow.className = "msg-row bot";
+      loadingRow.innerHTML = `<div class="bubble"><em>Thinking...</em></div>`;
+      chatEl.appendChild(loadingRow);
+      chatEl.scrollTop = chatEl.scrollHeight;
 
       const btn = document.getElementById("sendBtn");
       btn.disabled = true;
-
-      appendMessage("user", query);
-      const botBubble = appendMessage("bot", "<em>Thinking...</em>");
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -189,72 +424,18 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, top_k: 5, session_id: SESSION_ID, intent }),
+          body: JSON.stringify({ query, session_id: activeChatId, intent }),
           signal: controller.signal,
         });
         clearTimeout(timeoutId);
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        const renderedAnswer = window.marked ? marked.parse(data.answer || "") : (data.answer || "");
-        const citations = (data.citations || []).join(", ") || "None";
-
-        let detailsHtml = `<details><summary>Retrieved Chunks (${data.chunks.length}) &amp; Knowledge Graph</summary>`;
-        for (const chunk of data.chunks) {
-          detailsHtml += `
-            <div class="chunk-card">
-              <div class="meta" style="margin-top:0;">
-                <strong>${chunk.chunk_id}</strong> | Role: ${chunk.pedagogical_role || "N/A"} |
-                RRF: ${Number(chunk.rrf_score || 0).toFixed(4)}
-              </div>
-              <div>${chunk.text}</div>
-            </div>`;
-        }
-        if (data.concepts && data.concepts.length > 0) {
-          for (const ctx of data.concepts) {
-            const c = ctx.concept;
-            const prereqs = ctx.prerequisites.map(p => p.name).join(", ") || "None";
-            const misconceptions = ctx.misconceptions.map(m => m.text).join("; ") || "None";
-            detailsHtml += `
-              <div class="chunk-card">
-                <strong>${c.name}</strong> (${c.id})<br/>
-                <small><strong>Prerequisites:</strong> ${prereqs}</small><br/>
-                <small><strong>Misconceptions:</strong> ${misconceptions}</small>
-              </div>`;
-          }
-        }
-        detailsHtml += `</details>`;
-
-        botBubble.innerHTML = `
-          <div>${renderedAnswer}</div>
-          <div class="meta">
-            <strong>Citations:</strong> ${citations} |
-            <strong>Intent:</strong> ${data.intent || "explain"} |
-            <strong>ZPD:</strong> ${(data.zpd_range || []).join("-")}
-          </div>
-          <div class="actions">
-            <button class="chip" style="background:#d97706;" onclick="sendMessage('I have a doubt, explain ' + lastQuery + ' more simply', 'doubt')">I have a doubt (simpler)</button>
-            <button class="chip" style="background:#059669;" onclick="sendMessage('Show me a worked example for ' + lastQuery, 'example')">Show me an example</button>
-            <button class="chip" style="background:#7c3aed;" onclick="sendMessage('Explain ' + lastQuery + ' in more depth', 'deeper')">Go deeper</button>
-          </div>
-          ${detailsHtml}
-        `;
-
-        if (window.renderMathInElement) {
-          renderMathInElement(botBubble, {
-            delimiters: [
-              { left: "$$", right: "$$", display: true },
-              { left: "$", right: "$", display: false },
-              { left: "\\[", right: "\\]", display: true },
-              { left: "\\(", right: "\\)", display: false }
-            ],
-            throwOnError: false
-          });
-        }
-        document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+        active.messages.push({ role: "bot", data, lastQuery: query });
+        saveChats();
+        renderChat();
       } catch (err) {
-        botBubble.innerHTML = `<span style="color:#dc2626;">Error: ${err.message}. Is the backend running on port 8000?</span>`;
+        loadingRow.innerHTML = `<div class="bubble" style="color:#dc2626;">Error: ${err.message}. Is the backend running on port 8000?</div>`;
       } finally {
         btn.disabled = false;
       }
@@ -263,6 +444,9 @@
     document.getElementById("queryInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendMessage();
     });
+
+    if (chats.length === 0) createNewChat();
+    else { renderSidebar(); renderChat(); }
   </script>
 </body>
 </html>

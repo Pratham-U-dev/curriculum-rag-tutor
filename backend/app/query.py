@@ -51,7 +51,7 @@ class CurriculumRAGPipeline:
         with open(path, "r", encoding="utf-8") as file:
             return {c["concept_id"]: c for c in json.load(file)}
 
-    def query(self, question, top_k=5, candidate_k=20, session_id="default", intent=None):
+    def query(self, question, top_k=10, candidate_k=40, session_id="default", intent=None):
         learner = self.sessions.setdefault(session_id, LearnerState(session_id=session_id))
         detected_intent = intent or detect_intent(question)
 

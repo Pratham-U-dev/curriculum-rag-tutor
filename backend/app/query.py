@@ -41,30 +41,15 @@ class CurriculumRAGPipeline:
         self.hybrid = HybridRetriever(self.bm25, self.dense)
         self.graph = GraphRetriever()
         self.generator = RAGGenerator()
-        self.concept_figures = self._load_concept_figures()
+        self.concepts_by_id = self._load_concepts()
         self.sessions = {}
 
-    def _load_concept_figures(self):
-        path = DATA_DIR / "concept_figures.json"
+    def _load_concepts(self):
+        path = DATA_DIR / "concepts.json"
         if not path.exists():
             return {}
         with open(path, "r", encoding="utf-8") as file:
-            return json.load(file)
-
-    def _get_figures_for_concepts(self, concept_contexts):
-        figures = []
-        figure_dir = DATA_DIR / "figure_specs"
-        for ctx in concept_contexts:
-            cid = ctx.get("concept", {}).get("id")
-            if cid and cid in self.concept_figures:
-                gif_name = f"{cid}.preview.gif"
-                if (figure_dir / gif_name).exists():
-                    figures.append({
-                        "concept_id": cid,
-                        "title": self.concept_figures[cid].get("title", cid),
-                        "url": f"http://127.0.0.1:8000/figures/{gif_name}",
-                    })
-        return figures
+            return {c["concept_id"]: c for c in json.load(file)}
 
     def query(self, question, top_k=5, candidate_k=20, session_id="default", intent=None):
         learner = self.sessions.setdefault(session_id, LearnerState(session_id=session_id))
@@ -76,6 +61,9 @@ class CurriculumRAGPipeline:
             candidate_k=candidate_k,
         )
         concept_contexts = self.graph.expand_from_chunks(chunks, max_concepts=5)
+        for ctx in concept_contexts:
+            cid = ctx["concept"]["id"]
+            ctx["concept_card"] = self.concepts_by_id.get(cid)
         concept_ids = [c["concept"]["id"] for c in concept_contexts]
 
         learner.update(concept_ids, detected_intent)
@@ -99,12 +87,11 @@ class CurriculumRAGPipeline:
             concept_contexts,
             pedagogical_guidance=guidance,
             history=learner.history,
+            intent=detected_intent,
         )
         generation = self.generator.generate(manifest)
         learner.add_turn("student", question)
         learner.add_turn("tutor", generation["answer"])
-
-        figures = self._get_figures_for_concepts(concept_contexts)
 
         return {
             "query": question,
@@ -113,7 +100,6 @@ class CurriculumRAGPipeline:
             "answer": generation["answer"],
             "citations": generation["citations"],
             "grounded": generation["grounded"],
-            "figures": figures,
             "chunks": chunks,
             "concepts": concept_contexts,
         }

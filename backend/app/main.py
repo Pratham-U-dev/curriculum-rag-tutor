@@ -3,7 +3,6 @@ import time
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.query import CurriculumRAGPipeline
@@ -17,10 +16,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-FIGURES_DIR = Path(__file__).resolve().parents[2] / "data" / "rag_store" / "figure_specs"
-if FIGURES_DIR.exists():
-    app.mount("/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
 
 pipeline = None
 

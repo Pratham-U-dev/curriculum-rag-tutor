@@ -845,11 +845,14 @@
 
     function formatCitations(htmlText, citations, chunks) {
       const citeMap = new Map();
-      const allIds = [...new Set([...(citations || []), ...chunks.map(c => c.chunk_id)])];
-      allIds.forEach((cid, idx) => citeMap.set(String(cid), idx + 1));
-      return htmlText.replace(/\[([^\[\]]+)\]/g, (match, inner) => citeMap.has(inner)
-        ? `<span class="cite-badge" title="${escapeHtml(inner)}">[${citeMap.get(inner)}]</span>`
-        : match);
+      (chunks || []).forEach((c, idx) => citeMap.set(String(c.chunk_id), idx + 1));
+      return htmlText.replace(/\[([^\[\]]+)\]/g, (match, inner) => {
+        const parts = inner.split(",").map(s => s.trim());
+        const badges = parts
+          .filter(p => citeMap.has(p))
+          .map(p => `<span class="cite-badge" title="${escapeHtml(p)}">[${citeMap.get(p)}]</span>`);
+        return badges.length > 0 ? badges.join(" ") : match;
+      });
     }
 
     function renderBotBubble(bubble, data, topic) {

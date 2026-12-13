@@ -36,51 +36,79 @@ Open `frontend/index.html` directly in your browser, type a Class 10 Mathematics
 
 ## folder structure
 ```
-curriculum-rag/
-│
-├── data/
-│   └── rag_store/
-│       ├── chunks.jsonl
-│       ├── concepts.json
-│       ├── concept_figures.json
-│       ├── formula_links.json
-│       ├── graph.json
-│       ├── meta.json
-│       └── figure_specs/
-│
+curriculum-rag-tutor/
+├── .gitignore
+├── README.md
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   │
-│   │   ├── retrieval/
-│   │   │   ├── bm25.py
-│   │   │   ├── dense.py
-│   │   │   ├── hybrid.py
-│   │   │   └── reranker.py
-│   │   │
+│   │   ├── embeddings/
+│   │   │   └── gemini_embedder.py
 │   │   ├── knowledge_graph/
 │   │   │   └── graph_retrieval.py
-│   │   │
-│   │   ├── rag/
-│   │   │   ├── rag_core.py
-│   │   │   └── grounding.py
-│   │   │
 │   │   ├── learner/
 │   │   │   └── learner_state.py
-│   │   │
-│   │   └── query.py
-│   │
-│   ├── scripts/
-│   │   └── inspect_data.py
-│   │
+│   │   ├── main.py
+│   │   ├── query.py
+│   │   ├── rag/
+│   │   │   ├── grounding.py
+│   │   │   └── rag_core.py
+│   │   └── retrieval/
+│   │       ├── __pycache__/
+│   │       │   └── bm25.cpython-311.pyc
+│   │       ├── bm25.py
+│   │       ├── dense.py
+│   │       └── hybrid.py
+│   ├── concept_context.txt
+│   ├── prompt_sent_to_llm.txt
 │   ├── requirements.txt
-│   └── .env
-│
-├── frontend/
-│
-├── .gitignore
-│
-└── README.md
+│   ├── scripts/
+│   │   ├── README.md
+│   │   ├── __pycache__/
+│   │   │   └── test_bm25.cpython-311.pyc
+│   │   ├── build_dense_index.py
+│   │   ├── inspect_data.py
+│   │   ├── test_bm25.py
+│   │   ├── test_dense.py
+│   │   ├── test_hybrid.py
+│   │   └── test_knowledge-graph.py
+│   └── tests/
+│       ├── README.md
+│       └── eval_rag.py
+├── data/
+│   ├── curriculum_knowledge_graph_and_retrieval_architecture.md
+│   ├── index/
+│   │   ├── embedding_checkpoint.npz
+│   │   ├── embeddings.npy
+│   │   └── metadata.json
+│   └── rag_store/
+│       ├── chunks.jsonl
+│       ├── concept_figures.json
+│       ├── concepts.json
+│       ├── figure_specs/
+│       │   ├── jemh104__discriminant_nature_of_roots.preview.gif
+│       │   ├── jemh104__discriminant_nature_of_roots.scene.json
+│       │   ├── jemh104__forming_quadratic_equations.preview.gif
+│       │   ├── jemh104__forming_quadratic_equations.scene.json
+│       │   ├── jemh104__identifying_quadratic_equations.preview.gif
+│       │   ├── jemh104__identifying_quadratic_equations.scene.json
+│       │   ├── jemh104__quadratic_equation_definition.preview.gif
+│       │   ├── jemh104__quadratic_equation_definition.scene.json
+│       │   ├── jemh104__quadratic_formula.preview.gif
+│       │   ├── jemh104__quadratic_formula.scene.json
+│       │   ├── jemh104__roots_of_quadratic_equation.preview.gif
+│       │   ├── jemh104__roots_of_quadratic_equation.scene.json
+│       │   ├── jemh104__solving_by_factorization.preview.gif
+│       │   ├── jemh104__solving_by_factorization.scene.json
+│       │   ├── jemh104__solving_real_world_problems.preview.gif
+│       │   ├── jemh104__solving_real_world_problems.scene.json
+│       │   └── jemh107__distance_formula.json
+│       ├── formula_links.json
+│       ├── graph.json
+│       └── meta.json
+└── frontend/
+    ├── graph.html
+    └── index.html
+
 ```
 
 ##  Development & Learning Roadmap
@@ -105,9 +133,9 @@ curriculum-rag/
 
 ### Phase 5: Pedagogical & Educational Intelligence
 - [x] **Learner State & ZPD Tracking** (`backend/app/learner/learner_state.py`) — *Learn: Zone of Proximal Development (ZPD) personalization, adaptive hints, and misconception detection*
-- [ ] **Response Validation** — *Learn: Hallucination checks and pedagogical alignment*
+- [X] **Response Validation** — *Learn: Hallucination checks and pedagogical alignment*
 
 ### Phase 6: API, UI & Evaluation
 - [X] **Backend API** (`backend/app/main.py`) — *Expose retrieval and tutoring pipeline via FastAPI*
 - [X] **Frontend Interface** (`frontend/`) — *Interactive tutoring UI with step-by-step animation beat rendering*
-- [ ] **RAG Evaluation** (`tests/`) — *Measure retrieval & generation quality using Precision@K, Recall@K, MRR, and Groundedness*
+- [X] **RAG Evaluation** (`tests/`) — *Measure retrieval & generation quality using Precision@K, Recall@K, MRR, and Groundedness*

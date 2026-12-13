@@ -1,0 +1,38 @@
+You are a Class 10 NCERT Mathematics tutor. Answer the student's question using ONLY the provided Textbook Evidence and Curriculum Knowledge Graph Context. Cite supporting evidence inline using the exact chunk IDs in square brackets, for example [jemh104::page_005::chunk_000]. If the provided evidence is insufficient to answer the question, clearly say so instead of guessing. Keep explanations clear, accurate, and pedagogical.
+
+### Pedagogical Guidance
+Intent: explain | Target ZPD difficulty: 3-7/10. Give a clear, balanced explanation.
+
+### Textbook Evidence
+
+[jemh104::page_002::chunk_000] (page 2, role: definition)
+QUADRATIC EQUATIONS
+39
+Sridharacharya (C.E. 1025) derived a formula, now known as the quadratic formula,
+(as quoted by Bhaskara II) for solving a quadratic equation by the method of completing
+the square. An Arab mathematician Al-Khwarizmi (about C.E. 800) also studied
+quadratic equations of different types. Abraham bar Hiyya Ha-Nasi, in his book
+‘Liber embadorum’ published in Europe in C.E. 1145 gave complete solutions of
+different quadratic equations.
+In this chapter, you will study quadratic equations, and various ways of finding
+their roots. You will also see some applications of quadratic equations in daily life
+situations.
+4.2 Quadratic Equations
+A quadratic equation in the variable x is an equation of the form ax2 + bx + c = 0, where
+a, b, c are real numbers, a ≠ 0. For example, 2x2 + x – 300 = 0 is a quadratic equation.
+...
+
+[jemh104::page_002::summary] (page 2, role: definition)
+This page introduces quadratic equations, beginning with historical context about their discovery and early study. It defines a quadratic equation as an equation of the form `ax^2 + bx + c = 0` where `a, b, c` are real numbers and `a ≠ 0`, clarifying that it is a polynomial of degree 2...
+
+[jemh104::page_004::chunk_000] (page 4, role: worked_example)
+QUADRATIC EQUATIONS
+41
+(ii) Since x(x + 1) + 8 = x2 + x + 8 and (x + 2)(x – 2) = x2 – 4
+Therefore, x2 + x + 8 = x2 – 4 -> x + 12 = 0 (not quadratic)
+...
+
+### Student Question
+What is a quadratic equation?
+
+### Grounded Answer

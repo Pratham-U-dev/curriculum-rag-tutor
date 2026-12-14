@@ -70,4 +70,5 @@ class RAGGenerator:
             "answer": answer_text,
             "citations": citations,
             "grounded": True,
+            "prompt": prompt,
         }

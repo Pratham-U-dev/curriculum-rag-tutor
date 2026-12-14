@@ -887,7 +887,14 @@
           <strong>Misconceptions:</strong> ${escapeHtml(misconceptions)}
         </div>`;
       }
-      bubble.innerHTML = html + "</details>";
+      html += `</details>`;
+      if (data.prompt) {
+        html += `<details style="margin-top: 0.5rem;"><summary>Exact Prompt Sent to LLM</summary>
+          <pre style="white-space: pre-wrap; font-size: 0.78rem; margin: 0.5rem 0 0; max-height: 360px; overflow-y: auto;">${escapeHtml(data.prompt)}</pre>
+        </details>`;
+      }
+
+      bubble.innerHTML = html;
 
       const actions = bubble.querySelector(".actions");
       [

@@ -35,6 +35,7 @@ class CurriculumRAGPipeline:
 
     def __init__(self):
         self.chunks = load_chunks()
+        self.chunks_by_id = {c["chunk_id"]: c for c in self.chunks}
         self.embedder = GeminiEmbedder(api_key=os.getenv("GEMINI_API_KEY"))
         self.bm25 = BM25Retriever(self.chunks)
         self.dense = DenseRetriever(self.chunks, self.embedder, INDEX_DIR)
@@ -51,7 +52,7 @@ class CurriculumRAGPipeline:
         with open(path, "r", encoding="utf-8") as file:
             return {c["concept_id"]: c for c in json.load(file)}
 
-    def query(self, question, top_k=10, candidate_k=40, session_id="default", intent=None):
+    def query(self, question, top_k=5, candidate_k=10, session_id="default", intent=None):
         learner = self.sessions.setdefault(session_id, LearnerState(session_id=session_id))
         detected_intent = intent or detect_intent(question)
 
@@ -60,6 +61,9 @@ class CurriculumRAGPipeline:
             top_k=top_k,
             candidate_k=candidate_k,
         )
+        for c in chunks:
+            if "concept_ids" not in c:
+                c["concept_ids"] = self.chunks_by_id.get(c["chunk_id"], {}).get("concept_ids", [])
         concept_contexts = self.graph.expand_from_chunks(chunks, max_concepts=5)
         for ctx in concept_contexts:
             cid = ctx["concept"]["id"]
@@ -100,6 +104,7 @@ class CurriculumRAGPipeline:
             "answer": generation["answer"],
             "citations": generation["citations"],
             "grounded": generation["grounded"],
+            "prompt": generation.get("prompt", ""),
             "chunks": chunks,
             "concepts": concept_contexts,
         }

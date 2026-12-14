@@ -3,6 +3,7 @@ rank-bm25
 google-genai
 numpy
 python-dotenv
+networkx
 
 fastapi 
 uvicorn

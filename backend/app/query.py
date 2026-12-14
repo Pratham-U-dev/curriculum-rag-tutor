@@ -44,33 +44,6 @@ class CurriculumRAGPipeline:
         self.concepts_by_id = self._load_concepts()
         self.sessions = {}
 
-    def _get_prerequisite_chunks(self, concept_contexts, existing_ids, max_chunks=2):
-        prereq_ids = {
-            p["id"]
-            for ctx in concept_contexts
-            for p in ctx.get("prerequisites", [])
-        }
-        if not prereq_ids:
-            return []
-
-        preferred, fallback = [], []
-        for chunk in self.chunks:
-            cid = chunk["chunk_id"]
-            if cid in existing_ids:
-                continue
-            if set(chunk.get("concept_ids", [])) & prereq_ids:
-                entry = {
-                    **chunk,
-                    "rrf_score": 0.0,
-                    "retrieval_sources": ["prerequisite_graph"],
-                }
-                if chunk.get("pedagogical_role") in ("definition", "bridge_recall"):
-                    preferred.append(entry)
-                else:
-                    fallback.append(entry)
-
-        return (preferred + fallback)[:max_chunks]
-
     def _load_concepts(self):
         path = DATA_DIR / "concepts.json"
         if not path.exists():
@@ -92,12 +65,6 @@ class CurriculumRAGPipeline:
             cid = ctx["concept"]["id"]
             ctx["concept_card"] = self.concepts_by_id.get(cid)
         concept_ids = [c["concept"]["id"] for c in concept_contexts]
-
-        if detected_intent == "doubt":
-            existing_ids = {c["chunk_id"] for c in chunks}
-            chunks = chunks + self._get_prerequisite_chunks(
-                concept_contexts, existing_ids, max_chunks=2
-            )
 
         learner.update(concept_ids, detected_intent)
         zpd_min, zpd_max = learner.get_zpd_range(concept_ids)

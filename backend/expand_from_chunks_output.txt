@@ -1,0 +1,174 @@
+[
+  {
+    "concept": {
+      "type": "concept",
+      "concept_id": "jemh104__quadratic_formula",
+      "chapter_doc": "jemh104",
+      "name": "The Quadratic Formula",
+      "aliases": [],
+      "summary": "A general formula, `x = [-b \u00b1 sqrt(b^2 - 4ac)] / 2a`, used to find the roots of any quadratic equation in the standard form `ax^2 + bx + c = 0`.",
+      "prerequisites": [
+        "jemh104__roots_of_quadratic_equation"
+      ],
+      "representations": [
+        "symbolic",
+        "algebraic"
+      ],
+      "misconceptions": [
+        "Errors in substituting coefficients 'a', 'b', 'c'",
+        "Sign errors, especially with the negative 'b' or within the discriminant"
+      ],
+      "id": "jemh104__quadratic_formula"
+    },
+    "prerequisites": [
+      {
+        "type": "concept",
+        "concept_id": "jemh104__roots_of_quadratic_equation",
+        "chapter_doc": "jemh104",
+        "name": "Roots of a Quadratic Equation",
+        "aliases": [
+          "Zeroes of a Quadratic Polynomial",
+          "Solutions of a Quadratic Equation"
+        ],
+        "summary": "The roots of a quadratic equation are the values of the variable that satisfy the equation, making it true, and are equivalent to the zeroes of the corresponding quadratic polynomial.",
+        "prerequisites": [
+          "jemh104__quadratic_equation_definition"
+        ],
+        "representations": [
+          "symbolic",
+          "verbal"
+        ],
+        "misconceptions": [
+          "Confusing roots with coefficients or constants",
+          "Not understanding what a 'solution' to an equation means"
+        ],
+        "id": "jemh104__roots_of_quadratic_equation",
+        "relation": "prerequisite_of",
+        "direction": "incoming"
+      }
+    ],
+    "unlocks": [
+      {
+        "type": "concept",
+        "concept_id": "jemh104__discriminant_nature_of_roots",
+        "chapter_doc": "jemh104",
+        "name": "Discriminant and Nature of Roots",
+        "aliases": [
+          "Nature of Roots"
+        ],
+        "summary": "The discriminant, `D = b^2 - 4ac`, determines the nature of the roots of a quadratic equation: `D > 0` (two distinct real roots), `D = 0` (two equal real roots), and `D < 0` (no real roots).",
+        "prerequisites": [
+          "jemh104__quadratic_equation_definition",
+          "jemh104__quadratic_formula"
+        ],
+        "representations": [
+          "symbolic",
+          "algebraic",
+          "verbal"
+        ],
+        "misconceptions": [
+          "Misinterpreting the sign of the discriminant",
+          "Not understanding what 'no real roots' implies for a problem"
+        ],
+        "id": "jemh104__discriminant_nature_of_roots",
+        "relation": "prerequisite_of",
+        "direction": "outgoing"
+      },
+      {
+        "type": "concept",
+        "concept_id": "jemh104__solving_real_world_problems",
+        "chapter_doc": "jemh104",
+        "name": "Solving Real-World Problems using Quadratic Equations",
+        "aliases": [
+          "Applications of Quadratic Equations"
+        ],
+        "summary": "Applying the methods for forming and solving quadratic equations, including factorization and the quadratic formula, to practical situations and interpreting the solutions in context, rejecting invalid ones.",
+        "prerequisites": [
+          "jemh104__forming_quadratic_equations",
+          "jemh104__solving_by_factorization",
+          "jemh104__quadratic_formula",
+          "jemh104__discriminant_nature_of_roots"
+        ],
+        "representations": [
+          "verbal",
+          "symbolic",
+          "algebraic",
+          "diagrammatic"
+        ],
+        "misconceptions": [
+          "Difficulty in setting up the initial equation from problem text",
+          "Not rejecting physically impossible solutions (e.g., negative length or time)"
+        ],
+        "id": "jemh104__solving_real_world_problems",
+        "relation": "prerequisite_of",
+        "direction": "outgoing"
+      }
+    ],
+    "misconceptions": [
+      {
+        "type": "misconception",
+        "text": "Errors in substituting coefficients 'a', 'b', 'c'",
+        "source": "seed",
+        "status": "active",
+        "why_wrong": "Students often incorrectly identify the values of a, b, and c from a quadratic equation, especially when terms are rearranged or missing, leading to errors in the quadratic formula application.",
+        "correct_idea": "Always ensure the quadratic equation is in the standard form ax^2 + bx + c = 0 before correctly identifying the coefficients a, b, and c, including their signs.",
+        "diagnostic_question": "For the equation 2x^2 - 7x + 3 = 0, what are the values of a, b, and c?",
+        "expected_answer": "a = 2, b = -7, c = 3.",
+        "enrichment_source": "generated",
+        "hint_chain": [
+          {
+            "level": 1,
+            "kind": "conceptual_nudge",
+            "text": "The standard form of a quadratic equation clearly defines where 'a', 'b', and 'c' are located."
+          },
+          {
+            "level": 2,
+            "kind": "method_recall",
+            "text": "Recall that for ax^2 + bx + c = 0, 'a' is the coefficient of x^2, 'b' is the coefficient of x, and 'c' is the constant term."
+          },
+          {
+            "level": 3,
+            "kind": "partial_first_step",
+            "text": "Compare 2x^2 - 7x + 3 = 0 with the standard form ax^2 + bx + c = 0 to identify the value of 'a'."
+          }
+        ],
+        "id": "misconception::errors_in_substituting_coefficients_a_b_c",
+        "relation": "has_misconception",
+        "direction": "outgoing"
+      },
+      {
+        "type": "misconception",
+        "text": "Sign errors, especially with the negative 'b' or within the discriminant",
+        "source": "seed",
+        "status": "active",
+        "why_wrong": "A common mistake is mismanaging negative signs, particularly in the -b term (e.g., if b is negative, students might write -5 instead of -(-5) = 5) or in calculating b^2 - 4ac.",
+        "correct_idea": "Pay meticulous attention to all signs when substituting values into the quadratic formula, especially the -b term and the components of the discriminant b^2 - 4ac.",
+        "diagnostic_question": "If b = -4, what is -b in the quadratic formula?",
+        "expected_answer": "4.",
+        "enrichment_source": "generated",
+        "hint_chain": [
+          {
+            "level": 1,
+            "kind": "conceptual_nudge",
+            "text": "The negative sign in '-b' in the quadratic formula simply means taking the opposite sign of 'b'."
+          },
+          {
+            "level": 2,
+            "kind": "method_recall",
+            "text": "To find '-b' when 'b' is a given value, you just change the sign of that value."
+          },
+          {
+            "level": 3,
+            "kind": "partial_first_step",
+            "text": "If b = -4, then -b means to take the opposite of -4."
+          }
+        ],
+        "id": "misconception::sign_errors_especially_with_the_negative_b_or_within_the_discriminant",
+        "relation": "has_misconception",
+        "direction": "outgoing"
+      }
+    ],
+    "formulas": [],
+    "figures": []
+  }
+]
